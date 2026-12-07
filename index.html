@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="A 40-night climb through 8 camps with a nightly report.">
+<meta name="theme-color" content="#0d1020">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="40 Days">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>40-Day Challenge</title>
+<style>
+@font-face{font-family:Vazirmatn;src:url(fonts/Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--bg:#0d1020;--card:#171b30;--card2:#20253f;--line:#2a3050;--ink:#f2f4ff;--sub:#9098bb;--acc:#7cc6ff;--accInk:#0d1020}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;min-width:0}
+html,body{margin:0;background:#05060d;min-height:100%}
+body{font-family:Vazirmatn,Tahoma,sans-serif;color:var(--ink);overscroll-behavior-y:none}
+#app{max-width:460px;margin:0 auto;min-height:100vh;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 32px)}
+button{font-family:inherit;cursor:pointer;border:0;color:inherit;font-size:inherit}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.icon{width:46px;height:46px;border-radius:50%;background:var(--card2);font-size:22px;display:grid;place-items:center;flex:none}
+.ttl{font-weight:900;font-size:18px}
+.mt{background:var(--card);border-radius:24px;overflow:hidden;position:relative}
+.mt svg{display:block;width:100%;height:auto}
+.chip{position:absolute;top:12px;left:12px;background:var(--acc);color:var(--accInk);font-weight:900;font-size:13px;border-radius:999px;padding:4px 12px}
+.tag{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.4);color:#fff;font-weight:700;font-size:12px;border-radius:999px;padding:4px 10px}
+.big{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:16px 4px 4px}
+.num{font-size:58px;font-weight:900;line-height:.95;color:var(--acc)}
+.cap{color:var(--sub);font-size:14px;margin-top:6px}
+.stg{text-align:right;font-size:14px;color:var(--sub)}
+.stg b{display:block;font-size:20px;color:var(--ink)}
+.segs{display:flex;gap:4px;margin:14px 0 4px}
+.seg{height:9px;border-radius:5px;background:var(--card2);overflow:hidden}
+.seg i{display:block;height:100%;border-radius:5px}
+.card{background:var(--card);border-radius:20px;padding:16px;margin-top:14px}
+.card h3{margin:0 0 4px;font-size:17px;font-weight:900}
+.card p{margin:0;color:var(--sub);font-size:14px;line-height:1.7}
+.btn{width:100%;border-radius:16px;padding:15px;font-weight:900;font-size:17px;background:var(--acc);color:var(--accInk);margin-top:12px}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.btn.warn{background:#3a1216;color:#ff8a8f}
+.cells{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cell{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:900;color:#fff}
+.cell.e{border:2px dashed var(--line)}
+.cell.now{border:2px solid var(--acc);animation:pulse 1.6s ease-in-out infinite}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.banner{background:#2a2208;color:#ffd23f;border-radius:16px;padding:12px 14px;font-size:14px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;line-height:1.7}
+.banner button{background:#ffd23f;color:#1a1300;border-radius:12px;padding:8px 12px;font-weight:900;font-size:13px;white-space:nowrap}
+.sec{display:flex;align-items:center;justify-content:space-between;margin:24px 2px 10px}
+.sec h2{margin:0;font-size:20px;font-weight:900}
+.toggle{background:var(--card2);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--sub)}
+.chart{background:var(--card);border-radius:20px;padding:16px 12px 10px}
+.plot{position:relative;height:190px;margin-left:30px}
+.grid{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+.ylab{position:absolute;left:-30px;transform:translateY(-50%);font-size:11px;color:var(--sub);width:26px;text-align:right}
+.cols{position:absolute;inset:0;display:flex;align-items:flex-end;gap:10px;padding:0 4px}
+.col{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;background:none;padding:0}
+.colval{font-size:12px;font-weight:800;margin-bottom:4px}
+.vbar{width:100%;max-width:44px;border-radius:6px 6px 0 0;overflow:hidden;display:flex;flex-direction:column}
+.vseg{width:100%}
+.xrow{display:flex;gap:10px;padding:8px 4px 0 34px;border-top:1px solid var(--line)}
+.xlab{flex:1;text-align:center;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{background:var(--card);border-radius:20px;padding:26px 18px;text-align:center;color:var(--sub);font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(4,5,14,.7);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.sheet{width:100%;max-width:460px;background:var(--bg);border-radius:26px 26px 0 0;padding:20px 18px calc(env(safe-area-inset-bottom,0px) + 24px);max-height:90vh;overflow-y:auto}
+.grip{width:44px;height:5px;background:#3a3f5c;border-radius:999px;margin:0 auto 16px}
+.sheet h2{font-size:21px;font-weight:900;margin:0 0 6px}
+.sub{color:var(--sub);font-size:14px;margin-bottom:14px;line-height:1.7}
+.lvbtn{width:100%;margin-bottom:10px;padding:15px 16px;border-radius:16px;font-size:16px;font-weight:900;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;text-align:left}
+.lvbtn small{font-size:12px;font-weight:600;opacity:.9;text-align:right}
+.addrow{display:flex;gap:8px}
+.addrow input{flex:1;background:#141729;border:1px solid var(--line);border-radius:14px;padding:13px 14px;color:var(--ink);font-size:16px;font-family:inherit;outline:none}
+.addrow button{background:var(--acc);color:var(--accInk);border-radius:14px;padding:0 18px;font-weight:900}
+.item{background:var(--card);border-radius:14px;padding:6px 12px;margin-bottom:10px;display:flex;align-items:center;gap:8px;border-left:5px solid}
+.item .pick{flex:1;text-align:left;background:none;padding:10px 0;font-size:17px;font-weight:700}
+.mini{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:18px;font-weight:900}
+.drow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;border-top:1px solid var(--line)}
+.pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;white-space:nowrap}
+.rw{font-size:13px;font-weight:800;padding:9px 12px;border-radius:999px;white-space:nowrap}
+.force{position:fixed;inset:0;z-index:60;background:linear-gradient(170deg,#241a52,#0b0d1f 65%);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 20px) 18px calc(env(safe-area-inset-bottom,0px) + 20px);overflow-y:auto}
+.fbox{width:100%;max-width:420px}
+.kick{color:#b9b2e6;font-size:13px;font-weight:700}
+.fbox h1{font-size:30px;font-weight:900;line-height:1.3;margin:8px 0 18px}
+.yn{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.yn button{border-radius:20px;padding:24px 10px;font-size:24px;font-weight:900;color:#fff}
+.note{color:#9e98c8;font-size:13px;margin-top:14px;line-height:1.7}
+.ok{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;font-size:36px;font-weight:900;color:#fff;margin:0 auto 8px}
+.miss{background:#3a1216;color:#ffb0b3;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px}
+.cele{position:fixed;inset:0;z-index:55;display:flex;align-items:center;justify-content:center;padding:20px 18px;overflow:hidden}
+.cele svg.cf{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cele .fbox{position:relative;text-align:center}
+.cele .n{font-size:76px;font-weight:900;line-height:1.1}
+.list{margin:0;padding-left:20px;color:var(--ink);line-height:1.9;font-size:15px}
+.set{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px}
+.set h3{margin:0 0 6px;font-size:16px}
+.set p{margin:0 0 4px;color:var(--sub);font-size:14px;line-height:1.7}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,255,255,.18)}}
+@keyframes fall{from{transform:translateY(-12vh) rotate(0)}to{transform:translateY(112vh) rotate(540deg)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.piece{animation:fall linear infinite}
+.in{animation:rise .5s ease both}
+@media (prefers-reduced-motion:reduce){.piece,.cell.now,.in{animation:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+/* ---------- constants ---------- */
+const LENS=[10,5,3,2,2,3,5,10];
+const STARTS=LENS.map((_,i)=>LENS.slice(0,i).reduce((a,b)=>a+b,0));
+const TITLES=['Beginning','Warm-up','Momentum','Ascent','Golden Half','Storm','Flame','Legend'];
+const RAMP=['#7cc6ff','#7fd8c9','#a6e36a','#ffd166','#ffb057','#ff7a85','#c77dff','#ffd700'];
+const REPORT_HOUR=22;
+/* Own storage key and cache names: the Persian app lives on the same github.io origin. */
+const KEY='challenge40.en.mountain.v1';
+const YES=[['Low','Once, briefly'],['Medium','A few times'],['High','Most of the day']];
+const NO=[['Weak resistance','Held back with difficulty'],['Good resistance','Held back most of the time'],['Full resistance','Held back completely']];
+const YC=['#ff6b6b','#e5484d','#a1262b'], NC=['#5cc77a','#2fa65a','#1b7a40'];
+const NRED={1:'#FF3B30',2:'#E22C1B',3:'#6B0F0F'}, NLV={1:'Level 1',2:'Level 2',3:'Level 3'}, NLD={1:'Neon red',2:'Red',3:'Blood red'};
+const NCOL=['#FF9F0A','#5E5CE6','#32ADE6','#F0389A','#34C759','#37A9F0','#BF5AF2','#FFD60A'];
+const MT=[[33,250],[75,229],[111,216],[135,185],[150,159],[160,135],[170,112],[176,86],[180,57]];
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ---------- helpers ---------- */
+const nights=n=>n+(n===1?' night':' nights');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const skew=(()=>{const t=new URLSearchParams(location.search).get('t');const d=t?new Date(t):null;return d&&!isNaN(d)?d-Date.now():0})();
+const now=()=>new Date(Date.now()+skew);
+const keyOf=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDay=(k,n)=>{const [y,m,d]=k.split('-').map(Number);return keyOf(new Date(y,m-1,d+n))};
+const showDate=k=>{const [y,m,d]=k.split('-').map(Number);return d+' '+MON[m-1]};
+const hx=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return 'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*t)).join(',')+')'};
+const ramp=(s,t)=>{t=Math.max(0,Math.min(1,t));const x=t*(s.length-1),i=Math.min(s.length-2,Math.floor(x));return mix(s[i],s[i+1],x-i)};
+let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const STARS=Array.from({length:110},()=>[rnd()*360,rnd()*170,.6+rnd()*1.4]);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+const hasNotif='Notification' in window;
+
+/* ---------- storage: this phone only ---------- */
+function blank(){return {start:null,nights:{},ackMissed:'',celebrated:0,countDown:true,notes:[],saved:['Exercise','Study'],nextId:1}}
+function load(){
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  return Object.assign(blank(),s||{});
+}
+const S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}shareWithWorker();updateBadge()}
+
+/* ---------- challenge rule ----------
+   Every night from START must have a report. A night with no report (once
+   the day is over) is a miss: the current stage restarts from its own first
+   night. Completed stages are never lost. */
+function compute(){
+  const t=keyOf(now()),c={i:0,inS:0,done:false,misses:[],run:[],today:t,reported:S.nights[t]||null};
+  if(S.start){
+    let k=S.start,g=0;
+    while(k<=t&&g++<3000){
+      if(S.nights[k]){c.inS++;c.run.push(k)}
+      else if(k<t){c.misses.push({k,stage:c.i,lost:c.inS});c.inS=0;c.run=[]}
+      if(c.inS===LENS[c.i]){c.i++;c.inS=0;c.run=[];if(c.i===8){c.done=true;break}}
+      k=addDay(k,1);
+    }
+  }
+  c.nights=c.done?40:STARTS[c.i]+c.inS;
+  c.k=c.done?8:c.i+c.inS/LENS[c.i];
+  c.e=c.k/8;
+  c.hour=now().getHours();
+  c.pending=!!S.start&&!c.done&&!c.reported&&c.hour>=REPORT_HOUR;
+  c.newMisses=c.misses.filter(m=>m.k>S.ackMissed);
+  return c;
+}
+
+/* ---------- notifications (best effort for a home-screen web app) ---------- */
+let swReg=null,deferredInstall=null,lastSlot='';
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;setupPeriodic();shareWithWorker()}).catch(()=>{})}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;render()});
+function shareWithWorker(){
+  if(!('caches' in window))return;
+  const c=compute(),reported=Object.keys(S.nights).sort().slice(-3);
+  caches.open('c40en-state').then(cache=>cache.put('state.json',new Response(JSON.stringify({start:S.start,done:c.done,reported,hour:REPORT_HOUR}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{});
+}
+function setupPeriodic(){
+  if(!swReg||!('periodicSync' in swReg)||!hasNotif||Notification.permission!=='granted')return;
+  swReg.periodicSync.register('nightly',{minInterval:60*60*1000}).catch(()=>{});
+}
+function updateBadge(){
+  try{const c=compute();if(c.pending){navigator.setAppBadge&&navigator.setAppBadge(1).catch(()=>{})}else{navigator.clearAppBadge&&navigator.clearAppBadge().catch(()=>{})}}catch(e){}
+}
+function notifyNow(title,body){
+  if(!hasNotif||Notification.permission!=='granted'||!swReg)return;
+  swReg.showNotification(title,{body,tag:'nightly',renotify:true,requireInteraction:true,dir:'ltr',lang:'en',icon:'icons/icon-192.png',badge:'icons/icon-192.png',vibrate:[200,100,200]}).catch(()=>{});
+}
+function askPermission(){
+  if(!hasNotif)return;
+  Notification.requestPermission().then(()=>{setupPeriodic();render()}).catch(()=>{});
+}
+
+/* ---------- UI state ---------- */
+const U={flow:null,ans:null,sheet:null,pendingNote:null,detail:null,draft:'',all:false,confirm:false,intro:true};
+
+/* ---------- mountain picture ---------- */
+function mountain(c){
+  const e=c.e,k=c.k,R=RAMP,a=Math.min(7,Math.floor(k)),t=Math.min(1,k-a);
+  const x=MT[a][0]+(MT[a+1][0]-MT[a][0])*t,y=MT[a][1]+(MT[a+1][1]-MT[a][1])*t,ci=R[Math.min(c.i,7)];
+  const sky=ramp(['#8fd3ff','#ffc58f','#ff7a85','#6a3d9a','#120d2e'],e);
+  const st=e>.42?STARS.slice(0,Math.round((e-.42)*130)).map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${p[2].toFixed(1)}" fill="#fff" opacity=".85"/>`).join(''):'';
+  const fw=c.done?Array.from({length:14},(_,j)=>{const g=j/14*Math.PI*2;return `<line x1="${(180+16*Math.cos(g)).toFixed(1)}" y1="${(40+16*Math.sin(g)).toFixed(1)}" x2="${(180+40*Math.cos(g)).toFixed(1)}" y2="${(40+40*Math.sin(g)).toFixed(1)}" stroke="${R[j%8]}" stroke-width="3" stroke-linecap="round"/>`}).join(''):'';
+  return `<svg viewBox="0 0 360 260" role="img" aria-label="Challenge mountain, camp ${Math.min(c.i,7)+1}">
+  <rect width="360" height="260" fill="${sky}"/>${st}
+  <circle cx="294" cy="${(44+e*95).toFixed(0)}" r="22" fill="${ramp(['#fff3b0','#ffb347','#ff6b6b','#f4f1ff'],e)}"/>
+  <polygon points="0,260 0,195 60,161 108,185 156,146 210,174 264,135 318,166 360,148 360,260" fill="#fff" opacity=".14"/>
+  <polygon points="0,260 42,237 180,49 264,156 309,135 360,260" fill="${ramp(['#3d5a80','#4a3f6b','#2a2142','#18142c'],e)}"/>
+  <polygon points="156,81 180,49 204,83 192,77 180,88 168,77" fill="#fff"/>
+  <polyline points="${MT.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="4 5" stroke-width="2"/>
+  ${MT.slice(1).map((p,j)=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${j<Math.floor(k)?R[j]:'rgba(255,255,255,.15)'}" stroke="${R[j]}" stroke-width="2"/><text x="${p[0]+12}" y="${p[1]+4}" font-size="11" font-weight="800" fill="#fff" opacity="${j<=c.i?1:.5}" style="paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:3px">${j+1}</text>`).join('')}
+  ${fw}<line x1="180" y1="57" x2="180" y2="26" stroke="#fff" stroke-width="2.5"/><polygon points="180,26 210,34 180,42" fill="${c.done?'#ffd700':'rgba(255,255,255,.6)'}"/>
+  <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17" fill="${ci}" opacity=".35"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" fill="#fff" stroke="${ci}" stroke-width="4"/></svg>`;
+}
+function segs(c){return '<div class="segs">'+LENS.map((l,j)=>{const amt=j<Math.floor(c.k)?1:(j===c.i&&!c.done?c.inS/l:0);return `<div class="seg" style="flex:${l}"><i style="width:${Math.round(amt*100)}%;background:${RAMP[j]}"></i></div>`}).join('')+'</div>'}
+
+/* ---------- screens ---------- */
+function installHint(){
+  if(standalone())return (hasNotif&&Notification.permission==='default')?`<div class="banner"><span>Nightly report reminders are off.</span><button data-a="perm">Turn on</button></div>`:'';
+  if(deferredInstall)return `<div class="banner"><span>Install the app on your home screen to get the nightly reminder.</span><button data-a="install">Install</button></div>`;
+  return `<div class="banner"><span>${isIOS?'In Safari, tap the Share button (the square with an arrow), then “Add to Home Screen”.':'In Chrome, open the ⋮ menu, then tap “Install app” or “Add to Home screen”.'} Then open the app from your home screen.</span></div>`;
+}
+function onboarding(){
+  const c=compute();
+  return `<div class="top"><span class="ttl">40-Day Challenge</span></div>
+  <div class="mt">${mountain(c)}<span class="chip">8 camps to the summit</span></div>
+  <div style="margin-top:12px">${installHint()}</div>
+  <div class="card in"><h3>The rules of the climb</h3><ol class="list">
+    <li>40 nights in 8 stages: 10, 5, 3, 2, 2, 3, 5 and 10 nights. Each stage is a camp.</li>
+    <li>Every night between 10 pm and midnight, report: “Did you give in to your nafs (lower self) today?” Yes or no, and one of three levels.</li>
+    <li>If a night goes unreported, it is logged as “no report” and the current stage starts again from its own first night. Camps you have already reached stay safe.</li>
+    <li>Everything is saved on this phone only.</li></ol>
+    <button class="btn" data-a="begin">Start the climb tonight</button></div>`;
+}
+function tonight(c){
+  if(c.done)return `<div class="card"><h3>You reached the summit</h3><p>All 40 nights and all 8 camps are complete.</p></div>`;
+  if(c.reported){const r=c.reported,L=(r.a==='y'?YES:NO)[r.l-1],col=(r.a==='y'?YC:NC)[r.l-1];
+    return `<div class="card"><div class="row"><h3>Tonight’s report is saved</h3><span class="pill" style="background:${col};color:#fff">${r.a==='y'?'Yes':'No'} · ${L[0]}</span></div><p>The next report opens tomorrow at 10 pm.</p></div>`}
+  if(c.pending)return `<div class="card"><h3>Time for tonight’s report</h3><p>You have until midnight.</p><button class="btn" data-a="report">Tonight’s report</button></div>`;
+  const n=now(),open=new Date(n.getFullYear(),n.getMonth(),n.getDate(),REPORT_HOUR),mins=Math.max(0,Math.round((open-n)/60000)),h=Math.floor(mins/60),m=mins%60;
+  return `<div class="card"><h3>Tonight’s report opens at 10 pm</h3><p>In ${h?h+(h===1?' hour and ':' hours and '):''}${m+(m===1?' minute':' minutes')}. You have until midnight to report.</p></div>`;
+}
+function nightCells(c){
+  if(c.done)return '';
+  const L=LENS[c.i];let h='';
+  for(let j=0;j<L;j++){
+    if(j<c.run.length){const r=S.nights[c.run[j]];h+=`<span class="cell" style="background:${(r.a==='y'?YC:NC)[r.l-1]}">${r.l}</span>`}
+    else if(j===c.run.length&&!c.reported)h+='<span class="cell now"></span>';
+    else h+='<span class="cell e"></span>';
+  }
+  return `<div class="card"><div class="row"><h3>Camp ${c.i+1} nights</h3><span style="color:var(--sub);font-size:14px">${c.inS} of ${L}</span></div><div class="cells">${h}</div>
+  <p style="margin-top:10px;font-size:13px">Green means “No” and red means “Yes”. The number in each box is the level of the answer.</p></div>`;
+}
+function main(){
+  const c=compute(),left=40-c.nights;
+  return `<div class="top"><button class="icon" data-a="settings" aria-label="Settings">⚙</button><span class="ttl">40-Day Challenge</span><button class="icon" data-a="menu" aria-label="New note">+</button></div>
+  ${installHint()}
+  <div class="mt${U.intro?' in':''}">${mountain(c)}<span class="chip">${c.done?'Summit reached':'Camp '+(c.i+1)+' of 8 · '+TITLES[c.i]}</span><span class="tag">${c.done?'40 nights':nights(LENS[c.i]-c.inS)+' to the next camp'}</span></div>
+  <div class="big"><div><div class="num">${S.countDown?left:c.nights}</div><div class="cap">${S.countDown?'nights left to the summit':'nights climbed'}</div></div>
+    <div class="stg"><b>${c.done?'Legend':'Stage '+(c.i+1)}</b>${c.nights} of 40 nights</div></div>
+  ${segs(c)}
+  ${tonight(c)}
+  ${nightCells(c)}
+  <div class="sec"><h2>Notes</h2><button class="toggle" data-a="all">${U.all?'All stages':'Stage '+(Math.min(c.i,7)+1)+' only'}</button></div>
+  ${notesView(c)}
+  ${c.misses.length?`<p style="color:var(--sub);font-size:13px;text-align:center;margin-top:18px">${c.misses.length} unreported ${c.misses.length===1?'night':'nights'} so far</p>`:''}`;
+}
+
+/* ---------- notes: same feature as before, now kept per stage ---------- */
+const curStage=c=>Math.min(c.i,7);
+const visNotes=c=>S.notes.filter(n=>U.all||n.stage===curStage(c));
+const colorFor=name=>{const i=S.saved.indexOf(name);return NCOL[(i<0?0:i)%NCOL.length]};
+function notesView(c){
+  const list=visNotes(c);
+  if(!list.length)return `<div class="empty">No notes ${U.all?'':'in this stage '}yet. Tap the + button at the top.</div>`;
+  const m={},order=[];
+  list.forEach(r=>{if(!m[r.name]){m[r.name]={name:r.name,total:0,rew:0,lv:{1:0,2:0,3:0}};order.push(r.name)}const o=m[r.name];o.total++;if(r.rewarded)o.rew++;else o.lv[r.level]++});
+  const stats=order.map(n=>m[n]),maxV=Math.max(...stats.map(s=>s.total)),step=Math.max(1,Math.ceil(maxV/4)),top=step*4;
+  let grid='';for(let i=0;i<=4;i++){const v=step*i,y=(1-v/top)*100;grid+=`<div class="grid" style="top:${y}%"></div><div class="ylab" style="top:${y}%">${v}</div>`}
+  const cols=stats.map(s=>{let sg='';[3,2,1].forEach(L=>{if(s.lv[L])sg+=`<div class="vseg" style="height:${s.lv[L]/s.total*100}%;background:${NRED[L]}"></div>`});
+    if(s.rew)sg+=`<div class="vseg" style="height:${s.rew/s.total*100}%;background:${colorFor(s.name)}"></div>`;
+    return `<button class="col" data-bar="${esc(s.name)}"><div class="colval">${s.total}</div><div class="vbar" style="height:${s.total/top*100}%">${sg}</div></button>`}).join('');
+  return `<div class="chart"><div class="plot">${grid}<div class="cols">${cols}</div></div><div class="xrow">${stats.map(s=>`<div class="xlab">${esc(s.name)}</div>`).join('')}</div></div>`;
+}
+function menuSheet(){
+  const items=S.saved.length?S.saved.map(n=>`<div class="item" style="border-left-color:${colorFor(n)}"><button class="pick" data-pick="${esc(n)}">${esc(n)}</button><button class="mini" style="background:#141729" data-pick="${esc(n)}">+</button><button class="mini" style="background:#3a1216;color:#ff8a8f" data-delsaved="${esc(n)}" aria-label="Delete">×</button></div>`).join(''):'<p class="sub">No saved notes yet.</p>';
+  return `<div class="ov"><div class="sheet"><div class="grip"></div><h2>Note</h2><div class="sub">The note is logged in the current stage.</div>
+  <div class="addrow"><input id="f-new" placeholder="New note name…" value="${esc(U.draft)}"><button data-a="addnew">Add</button></div>
+  <div class="sub" style="margin-top:18px">Or pick an earlier note to log:</div>${items}</div></div>`;
+}
+function levelSheet(){
+  return `<div class="ov"><div class="sheet"><div class="grip"></div><h2>Reward level</h2><div class="sub">Which level for “${esc(U.pendingNote)}”?</div>
+  ${[1,2,3].map(L=>`<button class="lvbtn" style="background:${NRED[L]}" data-nlv="${L}"><span>${NLV[L]}</span><small>${NLD[L]}</small></button>`).join('')}</div></div>`;
+}
+function detailSheet(c){
+  const name=U.detail,col=colorFor(name),rows=visNotes(c).filter(r=>r.name===name).map(r=>{
+    const chip=r.rewarded?`<span class="pill" style="background:${col}33;color:${col}">${NLV[r.level]}</span>`:`<span class="pill" style="background:${NRED[r.level]}33;color:${NRED[r.level]}">${NLV[r.level]}</span>`;
+    return `<div class="drow"><div class="row" style="gap:8px">${chip}<span style="font-size:14px">${esc(r.date)} <span style="color:var(--sub)">${esc(r.time)}</span></span></div><div class="row" style="gap:6px"><button class="rw" style="background:${r.rewarded?col+'33':'#15291c'};color:${r.rewarded?col:'#34c759'}" data-rw="${r.id}">${r.rewarded?'Rewarded ✓':'Got reward'}</button>${r.rewarded?'':`<button class="mini" style="background:#3a1216;color:#ff8a8f" data-del="${r.id}" aria-label="Delete">×</button>`}</div></div>`}).join('');
+  return `<div class="ov"><div class="sheet"><div class="grip"></div><h2 style="color:${col}">${esc(name)}</h2>${rows||'<p class="sub">No entries left.</p>'}</div></div>`;
+}
+function settingsSheet(c){
+  const perm=hasNotif?Notification.permission:'unsupported';
+  const ptxt={granted:'On',denied:'Blocked (allow it in your phone settings)',default:'Off',unsupported:'This browser has no notifications'}[perm];
+  return `<div class="ov"><div class="sheet"><div class="grip"></div><h2>Settings</h2>
+  <div class="set"><h3>Nightly report reminder: ${ptxt}</h3>
+    <p>${standalone()?'':'First install the app on your home screen and open it from there. '}Every night between 10 pm and midnight, opening the app shows the report screen, and it stays until you answer.</p>
+    <p>Note: the web version cannot guarantee the reminder arrives exactly at 10 pm, especially on iPhone. For a fully reliable reminder, an Android app version is needed.</p>
+    ${perm==='default'?'<button class="btn" data-a="perm">Turn on reminders</button>':''}${perm==='granted'?'<button class="btn ghost" data-a="test">Test notification</button>':''}
+    ${deferredInstall?'<button class="btn ghost" data-a="install">Install the app on this phone</button>':''}</div>
+  <div class="set"><h3>Big number</h3><p>${S.countDown?'Now: nights left to the summit (counting down)':'Now: nights climbed (counting up)'}</p><button class="btn ghost" data-a="dir">${S.countDown?'Show nights climbed':'Show nights left'}</button></div>
+  ${c.misses.length?`<div class="set"><h3>Unreported nights</h3>${c.misses.slice(-6).reverse().map(m=>`<div class="miss" style="margin-bottom:6px">${showDate(m.k)} · Camp ${m.stage+1}${m.lost?' · '+nights(m.lost)+' lost':''}</div>`).join('')}</div>`:''}
+  <div class="set"><h3>Restart the whole challenge</h3><p>All nights go back to zero. Your notes stay.</p>
+    <button class="btn warn" data-a="reset">${U.confirm?'I’m sure, start over':'Start again from night 1'}</button></div></div></div>`;
+}
+
+/* ---------- forced screens ---------- */
+function forced(c){
+  if(U.flow==='saved'){const r=S.nights[c.today];if(!r){U.flow=null;return ''}const L=(r.a==='y'?YES:NO)[r.l-1],col=(r.a==='y'?YC:NC)[r.l-1];
+    return `<div class="force"><div class="fbox in" style="text-align:center"><div class="ok" style="background:${col}">✓</div><h1>Tonight’s report is saved</h1>
+    <p class="kick">${r.a==='y'?'Yes':'No'} · Level ${r.l} · ${L[0]}</p><p class="note">${c.done?'That was the last night.':(c.inS===0?'Camp '+c.i+' complete.':'Camp '+(c.i+1)+': '+c.inS+' of '+nights(LENS[c.i]))}</p>
+    <button class="btn" data-a="flowdone">Continue</button></div></div>`}
+  if(U.flow==='level'){const y=U.ans==='y',L=y?YES:NO,C=y?YC:NC;
+    return `<div class="force"><div class="fbox in"><div class="kick">Answer: ${y?'Yes':'No'}</div><h1>${y?'How much did you give in to your nafs?':'How firmly did you stand up to your nafs?'}</h1>
+    ${L.map((x,j)=>`<button class="lvbtn" style="background:${C[j]}" data-rlv="${j+1}"><span>Level ${j+1} · ${x[0]}</span><small>${x[1]}</small></button>`).join('')}
+    <button class="btn ghost" data-a="back">Back</button></div></div>`}
+  return `<div class="force"><div class="fbox in"><div class="kick">Report for night ${c.nights+1} of 40 · Camp ${c.i+1} · ${TITLES[c.i]}</div><h1>Did you give in to your nafs today?</h1>
+  <div class="yn"><button style="background:#2fa65a" data-ans="n">No</button><button style="background:#e5484d" data-ans="y">Yes</button></div>
+  <p class="note">This screen stays open until you answer. If no report is saved by midnight, the night is logged as “no report” and Camp ${c.i+1} starts again from its own first night.</p></div></div>`;
+}
+function missedView(c){
+  const ms=c.newMisses,last=ms[ms.length-1];
+  return `<div class="force"><div class="fbox in"><div class="kick">No report</div><h1>${ms.length>1?ms.length+' nights without a report':'The night of '+showDate(last.k)+' went unreported'}</h1>
+  ${ms.slice(-4).map(m=>`<div class="miss">${showDate(m.k)} · No report · Camp ${m.stage+1}${m.lost?' · '+nights(m.lost)+' lost':''}</div>`).join('')}
+  <p class="note">Camp ${c.i+1} has started again from its own first night. Camps you had already reached stay safe.</p>
+  <button class="btn" data-a="ackmiss">I’ll climb again</button></div></div>`;
+}
+function celebration(c){
+  const n=c.done?8:c.i,col=RAMP[n-1],count=24+n*22;
+  const pieces=Array.from({length:count},(_,j)=>{const x=(j*137.5%100).toFixed(1),d=Math.max(1.4,2.6+(j%7)*.45-n*.12).toFixed(2),dl=(-(j%11)*.37).toFixed(2),w=4+n*.7+(j%3);return `<rect class="piece" x="${x}%" y="0" width="${w}" height="${(w*1.6).toFixed(1)}" rx="1.5" fill="${RAMP[j%n]}" style="animation-duration:${d}s;animation-delay:${dl}s"/>`}).join('');
+  return `<div class="cele" style="background:radial-gradient(circle at 50% 40%,${mix(col,'#090b18',.62)},#090b18 72%)"><svg class="cf" aria-hidden="true">${pieces}</svg>
+  <div class="fbox in"><div class="kick">${c.done?'40 nights complete':'Stage '+n+' complete'}</div><div class="n" style="color:${col}">${c.done?'Summit':'Camp '+n}</div>
+  <h1 style="margin-top:10px">${c.done?'You reached the summit. You are a legend.':'Camp “'+TITLES[n-1]+'” reached'}</h1>
+  <p class="note">${c.done?'All 8 camps and all 40 nights.':'Next: Camp '+(n+1)+' · '+TITLES[n]+' · '+nights(LENS[n])+'. Each camp is higher than the last.'}</p>
+  <button class="btn" style="background:${col}" data-a="celedone">${c.done?'Done':'Keep climbing'}</button></div></div>`;
+}
+
+/* ---------- render ---------- */
+let sig='';
+function render(){
+  const app=document.getElementById('app'),c=compute();
+  document.documentElement.style.setProperty('--acc',RAMP[Math.min(c.i,7)]);
+  sig=c.today+'|'+c.pending;
+  if(!S.start){app.innerHTML=onboarding();return}
+  let over='';
+  if(c.newMisses.length)over=missedView(c);
+  else if(c.pending||U.flow)over=forced(c);
+  if(!over&&(c.i>S.celebrated||(c.done&&S.celebrated<8)))over=celebration(c);
+  else if(!over&&U.sheet==='menu')over=menuSheet();
+  else if(!over&&U.sheet==='level')over=levelSheet();
+  else if(!over&&U.sheet==='detail')over=detailSheet(c);
+  else if(!over&&U.sheet==='settings')over=settingsSheet(c);
+  app.innerHTML=main()+over;
+  U.intro=false;
+  document.body.style.overflow=over?'hidden':'';
+}
+
+/* ---------- actions ---------- */
+function addNote(name){name=(name||'').trim();if(!name)return;U.pendingNote=name;U.sheet='level';U.draft='';render()}
+document.addEventListener('click',e=>{
+  const c=compute(),t=e.target;
+  if(t.classList&&t.classList.contains('ov')){if(U.sheet==='menu'){const f=document.getElementById('f-new');U.draft=f?f.value:''}U.sheet=null;U.confirm=false;render();return}
+  const b=t.closest('[data-a],[data-ans],[data-rlv],[data-pick],[data-delsaved],[data-nlv],[data-bar],[data-rw],[data-del]');if(!b)return;
+  const d=b.dataset;
+  if(d.ans){U.flow='level';U.ans=d.ans;render();return}
+  if(d.rlv){if(!c.reported&&c.hour>=REPORT_HOUR&&!c.done&&!c.newMisses.length){S.nights[c.today]={a:U.ans,l:+d.rlv,t:Date.now()};save();U.flow='saved'}else U.flow=null;render();return}
+  if(d.pick){addNote(d.pick);return}
+  if(d.delsaved){S.saved=S.saved.filter(n=>n!==d.delsaved);save();render();return}
+  if(d.nlv){const n=now();if(!S.saved.includes(U.pendingNote))S.saved.push(U.pendingNote);
+    S.notes.unshift({id:S.nextId++,name:U.pendingNote,date:n.getDate()+' '+MON[n.getMonth()],time:pad(n.getHours())+':'+pad(n.getMinutes()),level:+d.nlv,rewarded:false,stage:curStage(c)});
+    U.pendingNote=null;U.sheet=null;save();render();return}
+  if(d.bar){U.detail=d.bar;U.sheet='detail';render();return}
+  if(d.rw){const id=+d.rw;S.notes=S.notes.map(r=>r.id===id?Object.assign({},r,{rewarded:!r.rewarded}):r);save();render();return}
+  if(d.del){const id=+d.del;S.notes=S.notes.filter(r=>r.id!==id||r.rewarded);if(!visNotes(c).some(r=>r.name===U.detail))U.sheet=null;save();render();return}
+  switch(d.a){
+    case 'begin':S.start=c.today;S.nights={};S.celebrated=0;S.ackMissed='';save();askPermission();render();break;
+    case 'report':U.flow='ask';render();break;
+    case 'back':U.flow='ask';U.ans=null;render();break;
+    case 'flowdone':U.flow=null;U.ans=null;render();break;
+    case 'ackmiss':S.ackMissed=c.newMisses[c.newMisses.length-1].k;save();render();break;
+    case 'celedone':S.celebrated=c.done?8:c.i;save();render();break;
+    case 'menu':U.sheet='menu';render();break;
+    case 'settings':U.sheet='settings';U.confirm=false;render();break;
+    case 'addnew':{const f=document.getElementById('f-new');addNote(f?f.value:'');break}
+    case 'all':U.all=!U.all;render();break;
+    case 'perm':askPermission();break;
+    case 'test':notifyNow('40-Day Challenge','Notifications work. The report reminder comes at 10 pm.');break;
+    case 'install':if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;render()})}break;
+    case 'dir':S.countDown=!S.countDown;save();render();break;
+    case 'reset':if(!U.confirm){U.confirm=true;render();break}S.start=c.today;S.nights={};S.celebrated=0;S.ackMissed='';U.confirm=false;U.sheet=null;save();render();break;
+  }
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='f-new')addNote(e.target.value)});
+
+/* ---------- clock: re-render at 22:00 and midnight; nudge while in background ---------- */
+function tick(){
+  const c=compute();
+  if(c.today+'|'+c.pending!==sig&&!(document.activeElement&&document.activeElement.id==='f-new'))render();
+  updateBadge();
+  if(c.pending&&document.visibilityState==='hidden'){
+    const n=now(),slot=c.today+'-'+Math.floor(((n.getHours()-REPORT_HOUR)*60+n.getMinutes())/30);
+    if(slot!==lastSlot){lastSlot=slot;notifyNow('Time for tonight’s report','Did you give in to your nafs today? You have until midnight.')}
+  }
+}
+setInterval(tick,20000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render();else tick()});
+render();shareWithWorker();updateBadge();
+}
+</script>
+</body>
+</html>
