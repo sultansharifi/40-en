@@ -139,9 +139,9 @@ const mix=(a,b,t)=>{const A=hx(a),B=hx(b);return 'rgb('+A.map((v,i)=>Math.round(
 const ramp=(s,t)=>{t=Math.max(0,Math.min(1,t));const x=t*(s.length-1),i=Math.min(s.length-2,Math.floor(x));return mix(s[i],s[i+1],x-i)};
 let seed=11;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const STARS=Array.from({length:110},()=>[rnd()*360,rnd()*170,.6+rnd()*1.4]);
-const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const standalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
-const hasNotif='Notification' in window;
+const hasNotif=!!window.Notification&&typeof Notification.requestPermission==='function';
 
 /* ---------- storage: this phone only ---------- */
 function blank(){return {start:null,nights:{},ackMissed:'',celebrated:0,countDown:true,notes:[],saved:['Exercise','Study'],nextId:1}}
@@ -178,12 +178,13 @@ function compute(){
 
 /* ---------- notifications (best effort for a home-screen web app) ---------- */
 let swReg=null,deferredInstall=null,lastSlot='';
-if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;setupPeriodic();shareWithWorker()}).catch(()=>{})}
+/* In-app browsers (Telegram, Instagram…) on iPhone report 'serviceWorker' in navigator but leave it undefined: check the object itself. */
+try{if(navigator.serviceWorker&&navigator.serviceWorker.register){navigator.serviceWorker.register('sw.js').then(r=>{swReg=r;setupPeriodic();shareWithWorker()}).catch(()=>{})}}catch(e){}
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;render()});
 function shareWithWorker(){
-  if(!('caches' in window))return;
-  const c=compute(),reported=Object.keys(S.nights).sort().slice(-3);
-  caches.open('c40en-state').then(cache=>cache.put('state.json',new Response(JSON.stringify({start:S.start,done:c.done,reported,hour:REPORT_HOUR}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{});
+  if(!window.caches||!caches.open)return;
+  try{const c=compute(),reported=Object.keys(S.nights).sort().slice(-3);
+  caches.open('c40en-state').then(cache=>cache.put('state.json',new Response(JSON.stringify({start:S.start,done:c.done,reported,hour:REPORT_HOUR}),{headers:{'Content-Type':'application/json'}}))).catch(()=>{});}catch(e){}
 }
 function setupPeriodic(){
   if(!swReg||!('periodicSync' in swReg)||!hasNotif||Notification.permission!=='granted')return;
@@ -198,7 +199,7 @@ function notifyNow(title,body){
 }
 function askPermission(){
   if(!hasNotif)return;
-  Notification.requestPermission().then(()=>{setupPeriodic();render()}).catch(()=>{});
+  try{const done=()=>{setupPeriodic();render()},p=Notification.requestPermission(done);if(p&&p.then)p.then(done).catch(()=>{})}catch(e){}
 }
 
 /* ---------- UI state ---------- */
@@ -423,7 +424,8 @@ function tick(){
 }
 setInterval(tick,20000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')render();else tick()});
-render();shareWithWorker();updateBadge();
+try{render()}catch(err){document.getElementById('app').innerHTML='<div class="card"><h3>Something went wrong</h3><p>'+esc(err&&err.message||err)+'</p><p>Please open this page in Safari or Chrome.</p></div>'}
+try{shareWithWorker();updateBadge()}catch(e){}
 }
 </script>
 </body>
